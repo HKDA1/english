@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnglishAI – Tự học tiếng Anh A1-A2</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161923;
+    --card: #1e2330;
+    --border: #2a3142;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --success: #3ecf8e;
+    --warning: #f5a623;
+    --danger: #f45b69;
+    --text: #e8ecf4;
+    --muted: #8892a4;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: var(--mono); font-size: 1.1rem; color: var(--accent); letter-spacing: 2px; }
+  .logo span { color: var(--accent2); }
+  .api-row { display: flex; align-items: center; gap: 8px; }
+  .api-row input {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--mono); font-size: 0.7rem; padding: 6px 10px;
+    border-radius: 6px; width: 220px; outline: none;
+  }
+  .api-row input:focus { border-color: var(--accent); }
+  .api-status { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .api-status.ok { background: var(--success); }
+
+  /* NAV TABS */
+  nav { display: flex; gap: 4px; padding: 1rem 1.5rem 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 8px 18px; border-radius: 8px 8px 0 0; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; color: var(--muted); background: transparent; border: none;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--card); }
+
+  /* MAIN */
+  main { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem; margin-bottom: 1.2rem;
+  }
+  .card h3 { font-size: 0.75rem; font-family: var(--mono); color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; border-radius: 8px; font-family: var(--sans); font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6a9ef8; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-success { background: var(--success); color: #0d2018; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* AI OUTPUT */
+  .ai-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.2rem; font-size: 0.88rem; line-height: 1.8; min-height: 80px;
+    white-space: pre-wrap; color: var(--text);
+    position: relative;
+  }
+  .ai-box.loading::after {
+    content: '▋'; animation: blink 0.8s step-end infinite; color: var(--accent);
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .ai-label { font-family: var(--mono); font-size: 0.68rem; color: var(--accent); letter-spacing: 1px; margin-bottom: 0.5rem; }
+
+  /* VOCAB SECTION */
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.2rem; }
+  .topic-btn {
+    padding: 10px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted); font-size: 0.8rem; cursor: pointer;
+    text-align: center; transition: all 0.2s; font-family: var(--sans);
+  }
+  .topic-btn:hover, .topic-btn.active { border-color: var(--accent2); color: var(--text); background: #242840; }
+  .topic-btn .icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+
+  .word-card {
+    background: linear-gradient(135deg, #1e2330, #242840);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.5rem; text-align: center; margin-bottom: 1rem;
+  }
+  .word-en { font-size: 2rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .word-pron { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .word-vi { font-size: 1.1rem; color: var(--text); margin-bottom: 1rem; }
+  .word-ex { font-size: 0.85rem; color: var(--muted); font-style: italic; line-height: 1.6; }
+
+  /* QUIZ */
+  .quiz-q { font-size: 1.3rem; font-weight: 600; text-align: center; padding: 1.5rem; color: var(--text); line-height: 1.5; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-opt {
+    padding: 12px 16px; background: var(--card); border: 2px solid var(--border);
+    border-radius: 10px; cursor: pointer; font-size: 0.88rem; font-family: var(--sans);
+    color: var(--text); text-align: left; transition: all 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .quiz-opt.correct { border-color: var(--success); background: #0d2018; color: var(--success); }
+  .quiz-opt.wrong { border-color: var(--danger); background: #2d1018; color: var(--danger); }
+  .quiz-opt:disabled { cursor: default; }
+  .score-bar { display: flex; align-items: center; gap: 12px; font-size: 0.82rem; color: var(--muted); }
+  .score-num { font-family: var(--mono); font-size: 1rem; font-weight: 700; color: var(--accent); }
+
+  /* CHAT */
+  .chat-area { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; height: 320px; overflow-y: auto; padding: 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 75%; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; line-height: 1.6; }
+  .msg.user { background: var(--accent); color: #fff; align-self: flex-end; border-radius: 12px 12px 2px 12px; }
+  .msg.ai { background: var(--card); color: var(--text); align-self: flex-start; border-radius: 12px 12px 12px 2px; }
+  .msg.ai .correction { color: var(--success); font-size: 0.78rem; margin-top: 4px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input {
+    flex: 1; background: var(--card); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--sans); font-size: 0.88rem;
+    padding: 10px 14px; border-radius: 8px; outline: none;
+  }
+  .chat-input-row input:focus { border-color: var(--accent); }
+  .chat-topic { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.8rem; }
+  .chat-topic span { color: var(--accent2); font-weight: 600; }
+
+  /* GRAMMAR */
+  .grammar-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+  .grammar-item {
+    padding: 12px 16px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.88rem; transition: border-color 0.2s;
+  }
+  .grammar-item:hover { border-color: var(--accent2); }
+  .grammar-item .badge { font-family: var(--mono); font-size: 0.68rem; padding: 3px 8px; border-radius: 4px; background: #242840; color: var(--accent2); }
+
+  /* PROGRESS */
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+  .stat .num { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .stat .label { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  /* MISC */
+  .gap-8 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+  select {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--sans); font-size: 0.85rem; padding: 8px 12px; border-radius: 8px; outline: none;
+  }
+
+  @media (max-width: 540px) {
+    .quiz-options { grid-template-columns: 1fr; }
+    .topic-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat-row { grid-template-columns: repeat(3, 1fr); }
+    .api-row input { width: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ENGLISH<span>AI</span></div>
+  <div class="api-row">
+    <div class="api-status" id="apiDot"></div>
+    <input type="password" id="apiKey" placeholder="Nhập Anthropic API key..." oninput="checkKey()" />
+  </div>
+</header>
+
+<nav>
+  <button class="tab active" onclick="switchTab('vocab')">📚 Từ vựng</button>
+  <button class="tab" onclick="switchTab('quiz')">🎯 Quiz</button>
+  <button class="tab" onclick="switchTab('chat')">💬 Hội thoại</button>
+  <button class="tab" onclick="switchTab('grammar')">📖 Ngữ pháp</button>
+</nav>
+
+<main>
+
+<!-- ===== VOCAB ===== -->
+<div id="sec-vocab" class="section active">
+  <div class="card">
+    <h3>Chọn chủ đề</h3>
+    <div class="topic-grid">
+      <div class="topic-btn active" onclick="selectTopic(this,'greetings')"><span class="icon">👋</span>Chào hỏi</div>
+      <div class="topic-btn" onclick="selectTopic(this,'family')"><span class="icon">👨‍👩‍👧</span>Gia đình</div>
+      <div class="topic-btn" onclick="selectTopic(this,'food')"><span class="icon">🍜</span>Ẩm thực</div>
+      <div class="topic-btn" onclick="selectTopic(this,'colors')"><span class="icon">🎨</span>Màu sắc</div>
+      <div class="topic-btn" onclick="selectTopic(this,'numbers')"><span class="icon">🔢</span>Số đếm</div>
+      <div class="topic-btn" onclick="selectTopic(this,'body')"><span class="icon">🧍</span>Cơ thể</div>
+      <div class="topic-btn" onclick="selectTopic(this,'travel')"><span class="icon">✈️</span>Du lịch</div>
+      <div class="topic-btn" onclick="selectTopic(this,'work')"><span class="icon">💼</span>Công việc</div>
+    </div>
+    <button class="btn btn-primary" onclick="generateVocab()">
+      <span id="vocabBtnTxt">✨ Tạo từ vựng với AI</span>
+    </button>
+  </div>
+
+  <div id="vocabResult" style="display:none">
+    <div class="word-card" id="wordCard">
+      <div class="word-en" id="wEn">Hello</div>
+      <div class="word-pron" id="wPron">/həˈloʊ/</div>
+      <div class="word-vi" id="wVi">Xin chào</div>
+      <div class="word-ex" id="wEx">"Hello, my name is Minh. Nice to meet you!"</div>
+    </div>
+    <div class="gap-8">
+      <button class="btn btn-ghost" onclick="prevWord()">← Trước</button>
+      <button class="btn btn-ghost" onclick="nextWord()">Tiếp →</button>
+      <button class="btn btn-ghost" onclick="speakWord()">🔊 Nghe phát âm</button>
+      <button class="btn btn-ghost" onclick="addToQuiz()">+ Thêm vào Quiz</button>
+    </div>
+    <p class="hint" id="wordCount"></p>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="sec-quiz" class="section">
+  <div class="card">
+    <h3>Cài đặt Quiz</h3>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <select id="quizType">
+        <option value="en2vi">Anh → Việt</option>
+        <option value="vi2en">Việt → Anh</option>
+        <option value="fill">Điền vào chỗ trống</option>
+      </select>
+      <button class="btn btn-primary" onclick="startQuiz()">🎯 Bắt đầu Quiz</button>
+    </div>
+  </div>
+
+  <div id="quizArea" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="score-bar">Câu <span class="score-num" id="qNum">1</span>/10</div>
+        <div class="score-bar">Đúng: <span class="score-num" id="qScore">0</span></div>
+      </div>
+      <div class="quiz-q" id="quizQ">Loading...</div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div id="quizFeedback" style="margin-top:1rem;display:none">
+        <div class="ai-label">💡 GIẢI THÍCH</div>
+        <div class="ai-box" id="quizExplain"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHAT ===== -->
+<div id="sec-chat" class="section">
+  <div class="card">
+    <h3>Chọn tình huống hội thoại</h3>
+    <div class="topic-grid">
+      <div class="topic-btn active" onclick="selectChat(this,'restaurant')"><span class="icon">🍽️</span>Nhà hàng</div>
+      <div class="topic-btn" onclick="selectChat(this,'hotel')"><span class="icon">🏨</span>Khách sạn</div>
+      <div class="topic-btn" onclick="selectChat(this,'airport')"><span class="icon">✈️</span>Sân bay</div>
+      <div class="topic-btn" onclick="selectChat(this,'shopping')"><span class="icon">🛍️</span>Mua sắm</div>
+      <div class="topic-btn" onclick="selectChat(this,'directions')"><span class="icon">🗺️</span>Hỏi đường</div>
+      <div class="topic-btn" onclick="selectChat(this,'introduction')"><span class="icon">🤝</span>Giới thiệu</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chat-topic">Đang thực hành: <span id="chatTopicLabel">Nhà hàng (Restaurant)</span> — AI sẽ sửa lỗi và dịch cho bạn</div>
+    <div class="chat-area" id="chatArea">
+      <div class="msg ai">Hello! I'm your English practice partner 😊 Let's practice at a <strong>restaurant</strong>. I'll be the waiter. You can start by greeting me or asking for a table! (Gõ tiếng Anh, AI sẽ sửa lỗi và trả lời)</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Nhập câu tiếng Anh..." onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="btn btn-primary" onclick="sendChat()" id="chatBtn">Gửi</button>
+    </div>
+    <p class="hint">💡 Cứ gõ tự nhiên, AI sẽ sửa lỗi ngữ pháp và gợi ý câu đúng hơn</p>
+  </div>
+</div>
+
+<!-- ===== GRAMMAR ===== -->
+<div id="sec-grammar" class="section">
+  <div class="card">
+    <h3>Chọn bài ngữ pháp</h3>
+    <div class="grammar-list" id="grammarList">
+      <div class="grammar-item" onclick="loadGrammar('to_be')">Động từ "to be" (am/is/are) <span class="badge">A1</span></div>
+      <div class="grammar-item" onclick="loadGrammar('present_simple')">Thì hiện tại đơn <span class="badge">A1</span></div>
+      <div class="grammar-item" onclick="loadGrammar('articles')">Mạo từ a/an/the <span class="badge">A1</span></div>
+      <div class="grammar-item" onclick="loadGrammar('pronouns')">Đại từ nhân xưng <span class="badge">A1</span></div>
+      <div class="grammar-item" onclick="loadGrammar('present_continuous')">Thì hiện tại tiếp diễn <span class="badge">A2</span></div>
+      <div class="grammar-item" onclick="loadGrammar('past_simple')">Thì quá khứ đơn <span class="badge">A2</span></div>
+      <div class="grammar-item" onclick="loadGrammar('questions')">Câu hỏi Yes/No & Wh- <span class="badge">A2</span></div>
+      <div class="grammar-item" onclick="loadGrammar('comparatives')">So sánh hơn / nhất <span class="badge">A2</span></div>
+    </div>
+  </div>
+
+  <div id="grammarContent" style="display:none">
+    <div class="card">
+      <div class="ai-label">📖 BÀI HỌC</div>
+      <div class="ai-box" id="grammarBox"></div>
+      <div class="gap-8" style="margin-top:1rem">
+        <button class="btn btn-primary" onclick="makeGrammarExercise()">✏️ Tạo bài tập</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('grammarContent').style.display='none'">← Quay lại</button>
+      </div>
+    </div>
+    <div id="grammarExArea" style="display:none" class="card">
+      <div class="ai-label">✏️ BÀI TẬP</div>
+      <div class="ai-box" id="grammarEx"></div>
+      <div class="gap-8">
+        <button class="btn btn-ghost" onclick="checkGrammarEx()">✅ Kiểm tra đáp án</button>
+      </div>
+      <div id="grammarAns" style="display:none;margin-top:1rem">
+        <div class="ai-label">✅ ĐÁP ÁN & GIẢI THÍCH</div>
+        <div class="ai-box" id="grammarAnsBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ===== STATE =====
+let apiKey = '';
+let vocabWords = [];
+let vocabIdx = 0;
+let quizBank = [];
+let quizQ = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let chatTopic = 'restaurant';
+let chatHistory = [];
+let grammarTopic = '';
+let grammarText = '';
+
+const TOPICS = {
+  greetings: 'Greetings and introductions',
+  family: 'Family members',
+  food: 'Food and drinks',
+  colors: 'Colors',
+  numbers: 'Numbers 1-20',
+  body: 'Body parts',
+  travel: 'Travel and transport',
+  work: 'Jobs and workplace'
+};
+const CHAT_TOPICS = {
+  restaurant: 'Ordering food at a restaurant',
+  hotel: 'Checking in at a hotel',
+  airport: 'At the airport',
+  shopping: 'Shopping at a store',
+  directions: 'Asking for directions',
+  introduction: 'Introducing yourself'
+};
+const GRAMMAR_TOPICS = {
+  to_be: 'Động từ "to be" (am/is/are)',
+  present_simple: 'Thì hiện tại đơn (Present Simple)',
+  articles: 'Mạo từ a/an/the',
+  pronouns: 'Đại từ nhân xưng (Pronouns)',
+  present_continuous: 'Thì hiện tại tiếp diễn (Present Continuous)',
+  past_simple: 'Thì quá khứ đơn (Past Simple)',
+  questions: 'Câu hỏi Yes/No và Wh-',
+  comparatives: 'So sánh hơn và so sánh nhất'
+};
+
+let currentVocabTopic = 'greetings';
+
+// ===== API =====
+function checkKey() {
+  apiKey = document.getElementById('apiKey').value.trim();
+  document.getElementById('apiDot').className = 'api-status ' + (apiKey.startsWith('sk-ant') ? 'ok' : '');
+}
+
+async function callAI(prompt, system = '') {
+  if (!apiKey) { alert('Vui lòng nhập API key Anthropic!'); return null; }
+  const body = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    messages: [{ role: 'user', content: prompt }]
+  };
+  if (system) body.system = system;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    return d.content?.[0]?.text || null;
+  } catch(e) { alert('Lỗi kết nối API'); return null; }
+}
+
+async function callAIChat(messages, system = '') {
+  if (!apiKey) { alert('Vui lòng nhập API key Anthropic!'); return null; }
+  const body = { model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages };
+  if (system) body.system = system;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    return d.content?.[0]?.text || null;
+  } catch(e) { return null; }
+}
+
+// ===== TABS =====
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((b,i) => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const tabs = ['vocab','quiz','chat','grammar'];
+  document.querySelectorAll('.tab')[tabs.indexOf(t)].classList.add('active');
+  document.getElementById('sec-'+t).classList.add('active');
+}
+
+// ===== VOCAB =====
+function selectTopic(el, t) {
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentVocabTopic = t;
+}
+
+async function generateVocab() {
+  const btn = document.getElementById('vocabBtnTxt');
+  btn.innerHTML = '<span class="spinner"></span> Đang tạo...';
+  const prompt = `Generate 8 essential English vocabulary words for the topic: "${TOPICS[currentVocabTopic]}".
+Target level: A1-A2 (beginners). 
+Respond ONLY with a JSON array, no extra text:
+[{"en":"word","pron":"/pronunciation/","vi":"nghĩa tiếng Việt","ex":"Example sentence using the word"}]`;
+  const res = await callAI(prompt);
+  btn.textContent = '✨ Tạo từ vựng với AI';
+  if (!res) return;
+  try {
+    const clean = res.replace(/```json|```/g,'').trim();
+    vocabWords = JSON.parse(clean);
+    vocabIdx = 0;
+    showWord(0);
+    document.getElementById('vocabResult').style.display = 'block';
+  } catch(e) { alert('Lỗi parse JSON. Thử lại!'); }
+}
+
+function showWord(i) {
+  const w = vocabWords[i];
+  if (!w) return;
+  document.getElementById('wEn').textContent = w.en;
+  document.getElementById('wPron').textContent = w.pron;
+  document.getElementById('wVi').textContent = w.vi;
+  document.getElementById('wEx').textContent = '"' + w.ex + '"';
+  document.getElementById('wordCount').textContent = `Từ ${i+1}/${vocabWords.length} — Chủ đề: ${TOPICS[currentVocabTopic]}`;
+}
+function nextWord() { vocabIdx = (vocabIdx+1) % vocabWords.length; showWord(vocabIdx); }
+function prevWord() { vocabIdx = (vocabIdx-1+vocabWords.length) % vocabWords.length; showWord(vocabIdx); }
+function speakWord() {
+  const w = vocabWords[vocabIdx]?.en;
+  if (w && 'speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(w);
+    u.lang = 'en-US'; u.rate = 0.8;
+    window.speechSynthesis.speak(u);
+  }
+}
+function addToQuiz() {
+  const w = vocabWords[vocabIdx];
+  if (w && !quizBank.find(x=>x.en===w.en)) {
+    quizBank.push(w);
+    alert(`✅ Đã thêm "${w.en}" vào quiz! (${quizBank.length} từ)`);
+  }
+}
+
+// ===== QUIZ =====
+async function startQuiz() {
+  if (quizBank.length < 4) {
+    alert('Cần ít nhất 4 từ trong ngân hàng! Hãy vào Từ vựng → Tạo từ → Thêm vào Quiz.');
+    return;
+  }
+  quizQ = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('quizFeedback').style.display = 'none';
+  loadQuestion();
+}
+
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-0.5); }
+
+function loadQuestion() {
+  if (quizQ >= 10) { showQuizResult(); return; }
+  document.getElementById('qNum').textContent = quizQ+1;
+  document.getElementById('qScore').textContent = quizScore;
+  document.getElementById('quizFeedback').style.display = 'none';
+  quizAnswered = false;
+
+  const type = document.getElementById('quizType').value;
+  const correct = quizBank[Math.floor(Math.random()*quizBank.length)];
+  const wrongs = shuffle(quizBank.filter(w=>w.en!==correct.en)).slice(0,3);
+  const opts = shuffle([correct, ...wrongs]);
+
+  let qText = '';
+  if (type==='en2vi') qText = `"${correct.en}" có nghĩa là gì?`;
+  else if (type==='vi2en') qText = `"${correct.vi}" tiếng Anh là gì?`;
+  else qText = `Điền từ còn thiếu:\n"${correct.ex.replace(new RegExp(correct.en,'gi'),'_____')}"`;
+
+  document.getElementById('quizQ').textContent = qText;
+  const optsEl = document.getElementById('quizOpts');
+  optsEl.innerHTML = '';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'quiz-opt';
+    b.textContent = type==='en2vi' ? o.vi : o.en;
+    b.onclick = () => answerQuiz(b, o, correct, type);
+    optsEl.appendChild(b);
+  });
+}
+
+async function answerQuiz(btn, chosen, correct, type) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const isCorrect = chosen.en === correct.en;
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  document.querySelectorAll('.quiz-opt').forEach(b => {
+    const lbl = type==='en2vi' ? b.textContent : b.textContent;
+    if ((type==='en2vi' && b.textContent===correct.vi)||(type!=='en2vi' && b.textContent===correct.en)) b.classList.add('correct');
+    b.disabled = true;
+  });
+  if (isCorrect) quizScore++;
+  document.getElementById('qScore').textContent = quizScore;
+
+  // AI explanation
+  const fb = document.getElementById('quizFeedback');
+  const box = document.getElementById('quizExplain');
+  fb.style.display = 'block';
+  box.textContent = '';
+  box.classList.add('loading');
+  const p = `Briefly explain (in Vietnamese, max 3 sentences) why "${correct.en}" means "${correct.vi}". Give a memory tip. Be encouraging for A1 student.`;
+  const res = await callAI(p);
+  box.classList.remove('loading');
+  box.textContent = res || `"${correct.en}" = "${correct.vi}" — ${correct.ex}`;
+
+  setTimeout(() => { quizQ++; loadQuestion(); }, 3500);
+}
+
+function showQuizResult() {
+  document.getElementById('quizArea').innerHTML = `
+    <div class="card" style="text-align:center;padding:2rem">
+      <div style="font-size:3rem;margin-bottom:1rem">${quizScore>=7?'🎉':'💪'}</div>
+      <div style="font-size:1.5rem;font-weight:700;color:var(--accent)">${quizScore}/10 câu đúng</div>
+      <div style="color:var(--muted);margin:8px 0">${quizScore>=7?'Xuất sắc! Bạn học rất tốt!':quizScore>=5?'Khá tốt! Tiếp tục luyện tập nhé!':'Cần ôn lại thêm! Đừng nản nhé!'}</div>
+      <button class="btn btn-primary" style="margin-top:1rem" onclick="startQuiz()">🔄 Làm lại</button>
+    </div>`;
+}
+
+// ===== CHAT =====
+function selectChat(el, t) {
+  document.querySelectorAll('#sec-chat .topic-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  chatTopic = t;
+  chatHistory = [];
+  const label = CHAT_TOPICS[t].split(' ').slice(2).join(' ') || t;
+  document.getElementById('chatTopicLabel').textContent = el.querySelector('span.icon').textContent + ' ' + el.childNodes[1]?.textContent?.trim() + ` (${t.charAt(0).toUpperCase()+t.slice(1)})`;
+  const area = document.getElementById('chatArea');
+  area.innerHTML = `<div class="msg ai">Hello! Let's practice English at a <strong>${t}</strong>! I'll play the role. Just start in English — I'll correct your mistakes and help you improve! 😊</div>`;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+
+  const area = document.getElementById('chatArea');
+  area.innerHTML += `<div class="msg user">${msg}</div>`;
+  area.scrollTop = area.scrollHeight;
+
+  const btn = document.getElementById('chatBtn');
+  btn.disabled = true; btn.textContent = '...';
+
+  chatHistory.push({ role: 'user', content: msg });
+
+  const system = `You are an English conversation partner for a Vietnamese beginner (A1-A2 level). 
+Scenario: ${CHAT_TOPICS[chatTopic]}.
+Rules:
+1. Play the role naturally in English (keep replies SHORT, max 2-3 sentences)
+2. After your reply, add a line: CORRECTION: [correct the user's grammar if needed, or write "✓ Good!"]
+3. Add: VOCAB: [one new useful word from this conversation with Vietnamese meaning]
+4. Be encouraging and patient
+5. Use simple vocabulary (A1-A2 level)`;
+
+  const res = await callAIChat(chatHistory, system);
+  btn.disabled = false; btn.textContent = 'Gửi';
+
+  if (!res) return;
+  chatHistory.push({ role: 'assistant', content: res });
+
+  const parts = res.split(/CORRECTION:|VOCAB:/i);
+  const reply = parts[0].trim();
+  const correction = parts[1]?.trim() || '';
+  const vocab = parts[2]?.trim() || '';
+
+  let html = `<div class="msg ai">${reply}`;
+  if (correction) html += `<div class="correction">📝 ${correction}${vocab ? ' | 📖 ' + vocab : ''}</div>`;
+  html += `</div>`;
+  area.innerHTML += html;
+  area.scrollTop = area.scrollHeight;
+}
+
+// ===== GRAMMAR =====
+async function loadGrammar(t) {
+  grammarTopic = t;
+  document.getElementById('grammarContent').style.display = 'block';
+  document.getElementById('grammarExArea').style.display = 'none';
+  document.getElementById('grammarAns').style.display = 'none';
+  const box = document.getElementById('grammarBox');
+  box.textContent = ''; box.classList.add('loading');
+
+  const prompt = `Explain "${GRAMMAR_TOPICS[t]}" for Vietnamese learners (A1-A2 level).
+Format your answer clearly in Vietnamese with:
+1. CÔNG THỨC (formula/structure)
+2. VÍ DỤ (3-4 examples with Vietnamese translation)
+3. LƯU Ý (1-2 common mistakes Vietnamese speakers make)
+Keep it concise and beginner-friendly.`;
+
+  const res = await callAI(prompt);
+  box.classList.remove('loading');
+  box.textContent = res || 'Lỗi tải bài học.';
+  grammarText = res || '';
+}
+
+async function makeGrammarExercise() {
+  document.getElementById('grammarExArea').style.display = 'block';
+  document.getElementById('grammarAns').style.display = 'none';
+  const box = document.getElementById('grammarEx');
+  box.textContent = ''; box.classList.add('loading');
+
+  const prompt = `Create 5 fill-in-the-blank exercises for "${GRAMMAR_TOPICS[grammarTopic]}" at A1-A2 level.
+Format:
+1. She ___ (be) a teacher. → [answer hidden]
+2. ...
+Include a mix of easy and slightly challenging sentences.
+Write instructions in Vietnamese. Number each question. DO NOT show answers yet.`;
+
+  const res = await callAI(prompt);
+  box.classList.remove('loading');
+  box.textContent = res || '';
+}
+
+async function checkGrammarEx() {
+  document.getElementById('grammarAns').style.display = 'block';
+  const box = document.getElementById('grammarAnsBox');
+  box.textContent = ''; box.classList.add('loading');
+
+  const prompt = `Provide the answers and brief explanations (in Vietnamese) for the 5 exercises about "${GRAMMAR_TOPICS[grammarTopic]}".
+Number each answer clearly. Add a short encouragement at the end.`;
+
+  const res = await callAI(prompt);
+  box.classList.remove('loading');
+  box.textContent = res || '';
+}
+</script>
+</body>
+</html>
